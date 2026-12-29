@@ -1,5 +1,39 @@
 # solarmeter
-New updated solarmeter without the IFTTT service, but using a Cloudflare worker collect the data and store values every two minutes, and finally commit the data to the repository as a pull request to have historic data.
+
+Cloudflare Worker and D1-based solar telemetry collector. The Worker and database
+migrations are prepared, but have not been deployed because no Cloudflare account
+is currently configured.
+
+## Worker setup (when Cloudflare is available)
+
+```bash
+cd worker
+npm install
+wrangler d1 create solarmeter-db
+```
+
+Put the generated database ID in `worker/wrangler.toml`, then apply migrations and
+deploy:
+
+```bash
+npm run d1:migrate
+wrangler secret put MASTER_PHRASE
+npm run deploy
+```
+
+Local development also requires Wrangler and a local D1 database:
+
+```bash
+npm run d1:migrate:local
+npm run dev
+```
+
+## API
+
+- `POST /api/register` — bootstrap a station and receive a per-device bearer token
+- `POST /api/data` — submit telemetry with `Authorization: Bearer <device_token>`
+- `GET /api/stations` — list registered stations
+- `GET /api/history?station_id=<id>&days=<days>` — retrieve historical measurements
 
 ## Related repositories
 
